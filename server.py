@@ -268,7 +268,7 @@ def process_roformer(job_id, audio_path, output_format, trim_silence=True, song_
     job_out_dir = os.path.join(SEPARATED_DIR, job_id)
     os.makedirs(job_out_dir, exist_ok=True)
     
-    model_name = "model_bs_roformer_ep_317_sdr_12.9755.yaml"
+    model_name = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
     out_fmt = "MP3" if output_format.lower() == "mp3" else "WAV"
     
     cmd = [
