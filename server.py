@@ -370,9 +370,12 @@ def process_youtube_and_separate(job_id, url, engine, mode, output_format, quali
     out_tmpl = os.path.join(UPLOADS_DIR, f"{job_id}.%(ext)s")
     target_wav = os.path.join(UPLOADS_DIR, f"{job_id}.wav")
     
-    cmd = [
-        YT_DLP_BIN,
-        "--ffmpeg-location", BIN_DIR,
+    ffmpeg_loc = os.path.dirname(FFMPEG_BIN) if (FFMPEG_BIN and os.path.exists(FFMPEG_BIN)) else (BIN_DIR if os.path.exists(BIN_DIR) else None)
+
+    cmd = [YT_DLP_BIN]
+    if ffmpeg_loc:
+        cmd.extend(["--ffmpeg-location", ffmpeg_loc])
+    cmd.extend([
         "--extractor-args", "youtube:player_client=ios,android,mweb",
         "--no-playlist",
         "-x",
@@ -380,7 +383,7 @@ def process_youtube_and_separate(job_id, url, engine, mode, output_format, quali
         "--audio-quality", "0",
         "-o", out_tmpl,
         url
-    ]
+    ])
     
     try:
         proc = subprocess.Popen(
