@@ -1,4 +1,5 @@
 import os
+os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "0"
 import sys
 import json
 import re

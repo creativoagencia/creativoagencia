@@ -44,6 +44,7 @@ pkill -9 -f "server.py" 2>/dev/null || true
 pkill -9 -f "cloudflared" 2>/dev/null || true
 sleep 1
 
+export TORCH_FORCE_WEIGHTS_ONLY_LOAD=0
 export PORT=8085
 export CONVERTIDOS_DIR="/workspace/Convertidos"
 export PATH="/workspace/SeparadorStudio/bin:/usr/local/bin:/usr/bin:$PATH"
