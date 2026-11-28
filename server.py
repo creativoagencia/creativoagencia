@@ -771,6 +771,7 @@ class AudioSeparatorHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
 if __name__ == '__main__':
+    HTTPServer.allow_reuse_address = True
     server_address = ('', PORT)
     httpd = HTTPServer(server_address, AudioSeparatorHandler)
     print(f"=====================================================")

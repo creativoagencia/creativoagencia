@@ -6,11 +6,13 @@ echo "  Iniciando Instalación en GPU RunPod"
 echo "=============================================="
 
 # 1. Liberar puerto 8888 (usado por Jupyter) para nuestro servidor con proxy HTTP de RunPod
+pkill -9 -f jupyter 2>/dev/null || true
 fuser -k 8888/tcp 2>/dev/null || true
+sleep 1
 
 # 2. Instalar dependencias del sistema y Python
-echo "-> Instalando ffmpeg..."
-apt-get update -qq && apt-get install -y -qq ffmpeg
+echo "-> Instalando ffmpeg y herramientas..."
+apt-get update -qq && apt-get install -y -qq ffmpeg psmisc wget
 
 echo "-> Instalando paquetes de IA para GPU (audio-separator y yt-dlp)..."
 pip install -q "audio-separator[gpu]" yt-dlp demucs
