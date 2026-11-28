@@ -35,18 +35,24 @@ mkdir -p /workspace/Convertidos
 mkdir -p /workspace/SeparadorStudio/models
 
 echo "-> [4/4] Verificando modelo oficial BS-RoFormer ViperX..."
-# Si el archivo previo pesa menos de 600MB está corrupto, se elimina
 MODEL_CKPT="/workspace/SeparadorStudio/models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
-if [ -f "$MODEL_CKPT" ]; then
-    SIZE=$(wc -c < "$MODEL_CKPT" 2>/dev/null || echo 0)
-    if [ "$SIZE" -lt 600000000 ]; then
-        echo "-> Archivo corrupto detectado ($SIZE bytes). Eliminando..."
-        rm -f "$MODEL_CKPT"
-    fi
+MODEL_YAML="/workspace/SeparadorStudio/models/model_bs_roformer_ep_317_sdr_12.9755.yaml"
+
+# Descargar YAML si no existe
+if [ ! -f "$MODEL_YAML" ]; then
+    wget -q -O "$MODEL_YAML" "https://raw.githubusercontent.com/TRvlvr/application_data/main/mdx_model_data/mdx_c_configs/model_bs_roformer_ep_317_sdr_12.9755.yaml"
 fi
 
-# Descarga oficial con audio-separator
-audio-separator --download_model_only -m model_bs_roformer_ep_317_sdr_12.9755.yaml --model_file_dir /workspace/SeparadorStudio/models
+# Descargar CKPT de 610MB si no existe o está incompleto (< 600MB)
+SIZE=$(wc -c < "$MODEL_CKPT" 2>/dev/null || echo 0)
+if [ "$SIZE" -lt 600000000 ]; then
+    echo "-> Descargando checkpoint de alta fidelidad (610MB) a velocidad de datacenter..."
+    rm -f "$MODEL_CKPT"
+    wget --progress=dot:giga -O "$MODEL_CKPT" "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
+    echo "-> Checkpoint descargado correctamente ($(du -h "$MODEL_CKPT" | cut -f1))."
+else
+    echo "-> Checkpoint validado y listo ($(du -h "$MODEL_CKPT" | cut -f1))."
+fi
 
 # 5. Reiniciar servidor y Cloudflared
 echo "-> Reiniciando servidor..."
