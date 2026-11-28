@@ -26,7 +26,7 @@ YAML_FILE="/workspace/SeparadorStudio/models/model_bs_roformer_ep_317_sdr_12.975
 if [ ! -f "$MODEL_FILE" ]; then
     echo "-> Descargando modelo BS-RoFormer ViperX (SDR 12.97)..."
     wget -q --show-progress -O "$MODEL_FILE" \
-      "https://huggingface.co/jarredou/aufr33-model_bs_roformer_ep_317_sdr_12.9755.ckpt/resolve/main/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
+      "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
     wget -q -O "$YAML_FILE" \
       "https://raw.githubusercontent.com/TRvlvr/application_data/main/bs_roformer/model_bs_roformer_ep_317_sdr_12.9755.yaml"
 fi
