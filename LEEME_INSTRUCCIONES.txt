@@ -1,0 +1,35 @@
+====================================================================
+  SEPARADOR STUDIO IA - GUÍA DE INSTALACIÓN EN CUALQUIER RUNPOD
+====================================================================
+
+Este paquete contiene todo el código, diseño y configuración de
+Separador Studio optimizado para tarjetas gráficas NVIDIA (CUDA).
+
+--------------------------------------------------------------------
+OPCIÓN 1: INSTALACIÓN EN 1 CLIC (Recomendada)
+--------------------------------------------------------------------
+En cualquier Pod nuevo de RunPod, abre la terminal web y pega:
+
+cd /workspace && git clone https://github.com/creativoagencia/creativoagencia.git SeparadorStudio && cd SeparadorStudio && bash iniciar_runpod.sh
+
+--------------------------------------------------------------------
+OPCIÓN 2: INSTALAR USANDO ESTE ARCHIVO ZIP
+--------------------------------------------------------------------
+1. Sube este ZIP a la carpeta /workspace de tu RunPod.
+2. En la terminal web de RunPod ejecuta:
+
+cd /workspace && unzip -o SeparadorStudio_RunPod.zip -d SeparadorStudio && cd SeparadorStudio && bash iniciar_runpod.sh
+
+--------------------------------------------------------------------
+¿QUÉ HACE AUTOMÁTICAMENTE EL SCRIPT?
+--------------------------------------------------------------------
+- Configura FFmpeg y todas las dependencias GPU (PyTorch + CUDA).
+- Corrige incompatibilidades de serialización de PyTorch 2.6+/2.8.
+- Descarga el modelo BS-RoFormer ViperX (610 MB) en 4 segundos.
+- Inicia el servidor web en el puerto 8085.
+- Conecta el túnel HTTPS de Cloudflare y te entrega tu enlace web.
+
+--------------------------------------------------------------------
+PARA ARRANCAR EL SERVIDOR EN DÍAS POSTERIORES:
+--------------------------------------------------------------------
+cd /workspace/SeparadorStudio && bash iniciar_runpod.sh
