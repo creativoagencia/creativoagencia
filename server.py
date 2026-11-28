@@ -36,10 +36,9 @@ os.makedirs(SEPARATED_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
 
-# Add local bin to PATH for ffmpeg
+# Add local bin and system bins to PATH for ffmpeg and yt-dlp
 current_path = os.environ.get("PATH", "")
-if BIN_DIR not in current_path:
-    os.environ["PATH"] = f"{BIN_DIR}:{current_path}"
+os.environ["PATH"] = f"{BIN_DIR}:/usr/local/bin:/usr/bin:{current_path}"
 
 jobs = {}
 
