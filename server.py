@@ -267,7 +267,7 @@ def process_roformer(job_id, audio_path, output_format, trim_silence=True, song_
     job_out_dir = os.path.join(SEPARATED_DIR, job_id)
     os.makedirs(job_out_dir, exist_ok=True)
     
-    model_name = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
+    model_name = "model_bs_roformer_ep_317_sdr_12.9755.yaml"
     out_fmt = "MP3" if output_format.lower() == "mp3" else "WAV"
     
     cmd = [
@@ -761,7 +761,8 @@ class AudioSeparatorHandler(SimpleHTTPRequestHandler):
             if file_item and file_item.get('filename') and file_item.get('data'):
                 orig_filename = os.path.basename(file_item['filename'])
                 job_id, song_title = make_job_folder(orig_filename)
-                save_path = os.path.join(UPLOADS_DIR, f"{job_id}_{orig_filename}")
+                ext = os.path.splitext(orig_filename)[1].lower() or ".mp3"
+                save_path = os.path.join(UPLOADS_DIR, f"{job_id}{ext}")
                 
                 with open(save_path, 'wb') as f:
                     f.write(file_item['data'])
