@@ -18,7 +18,7 @@ ln -sf "$FFPROBE_SYS" /workspace/SeparadorStudio/bin/ffprobe
 
 # 2. Instalar librerías de IA para GPU
 echo "-> [2/4] Verificando paquetes de IA para GPU..."
-pip install -q "audio-separator[gpu]" yt-dlp demucs
+pip install -q "audio-separator[gpu]" yt-dlp demucs audioread librosa soundfile
 
 # 3. Descargar cloudflared si no existe
 if [ ! -f "/usr/local/bin/cloudflared" ]; then
