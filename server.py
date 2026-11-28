@@ -7,7 +7,7 @@ import subprocess
 import threading
 import urllib.parse
 from http.server import HTTPServer, SimpleHTTPRequestHandler
-import cgi
+import email
 
 PORT = int(os.environ.get("PORT", 8085))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -420,6 +420,30 @@ def process_youtube_and_separate(job_id, url, engine, mode, output_format, quali
         jobs[job_id]["progress"] = f"Error en descarga YouTube: {str(e)}"
         jobs[job_id]["logs"].append(f"Excepción: {str(e)}")
 
+def parse_multipart_request(headers, rfile):
+    content_type = headers.get('Content-Type', '')
+    content_length = int(headers.get('Content-Length', 0))
+    body = rfile.read(content_length)
+    msg_bytes = f"Content-Type: {content_type}\r\n\r\n".encode() + body
+    msg = email.message_from_bytes(msg_bytes)
+    fields = {}
+    files = {}
+    if msg.is_multipart():
+        for part in msg.get_payload():
+            cd = part.get('Content-Disposition', '')
+            name_m = re.search(r'name="([^"]+)"', cd)
+            fname_m = re.search(r'filename="([^"]+)"', cd)
+            if name_m:
+                name = name_m.group(1)
+                if fname_m:
+                    files[name] = {'filename': fname_m.group(1), 'data': part.get_payload(decode=True)}
+                else:
+                    payload = part.get_payload(decode=True)
+                    if isinstance(payload, bytes):
+                        payload = payload.decode(errors='ignore')
+                    fields[name] = payload
+    return fields, files
+
 class AudioSeparatorHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -711,27 +735,21 @@ class AudioSeparatorHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/upload-and-separate":
-            form = cgi.FieldStorage(
-                fp=self.rfile,
-                headers=self.headers,
-                environ={'REQUEST_METHOD': 'POST',
-                         'CONTENT_TYPE': self.headers['Content-Type']}
-            )
+            fields, files = parse_multipart_request(self.headers, self.rfile)
+            file_item = files.get('audio_file')
+            engine = fields.get('engine', 'demucs')
+            mode = fields.get('mode', '4stems')
+            output_format = fields.get('format', 'mp3')
+            quality = fields.get('quality', 'max')
+            trim_silence = fields.get('trim_silence', 'true') == 'true'
             
-            file_item = form['audio_file']
-            engine = form.getvalue('engine', 'demucs')
-            mode = form.getvalue('mode', '4stems')
-            output_format = form.getvalue('format', 'mp3')
-            quality = form.getvalue('quality', 'max')
-            trim_silence = form.getvalue('trim_silence', 'true') == 'true'
-            
-            if file_item.filename:
-                orig_filename = os.path.basename(file_item.filename)
+            if file_item and file_item.get('filename') and file_item.get('data'):
+                orig_filename = os.path.basename(file_item['filename'])
                 job_id, song_title = make_job_folder(orig_filename)
                 save_path = os.path.join(UPLOADS_DIR, f"{job_id}_{orig_filename}")
                 
                 with open(save_path, 'wb') as f:
-                    f.write(file_item.file.read())
+                    f.write(file_item['data'])
                     
                 jobs[job_id] = {
                     "id": job_id,
