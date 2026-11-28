@@ -25,14 +25,11 @@ mkdir -p /workspace/SeparadorStudio/models
 
 # 4. Descargar modelo BS-RoFormer ViperX si no existe
 MODEL_FILE="/workspace/SeparadorStudio/models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
-YAML_FILE="/workspace/SeparadorStudio/models/model_bs_roformer_ep_317_sdr_12.9755.yaml"
 
 if [ ! -f "$MODEL_FILE" ]; then
     echo "-> [4/4] Descargando modelo neuronal BS-RoFormer ViperX (SDR 12.97)..."
     wget -q --show-progress -O "$MODEL_FILE" \
       "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt"
-    wget -q -O "$YAML_FILE" \
-      "https://raw.githubusercontent.com/TRvlvr/application_data/main/bs_roformer/model_bs_roformer_ep_317_sdr_12.9755.yaml"
 fi
 
 # 5. Iniciar servidor SeparadorStudio
@@ -40,8 +37,7 @@ export PORT=8085
 export CONVERTIDOS_DIR="/workspace/Convertidos"
 cd /workspace/SeparadorStudio
 
-# Matar instancia previa si existiera en 8085
-kill -9 $(lsof -t -i:8085) 2>/dev/null || true
+fuser -k 8085/tcp 2>/dev/null || true
 
 python3 server.py > /workspace/server.log 2>&1 &
 sleep 2
