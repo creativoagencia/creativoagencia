@@ -375,7 +375,9 @@ def process_youtube_and_separate(job_id, url, engine, mode, output_format, quali
     if ffmpeg_loc:
         cmd.extend(["--ffmpeg-location", ffmpeg_loc])
     cmd.extend([
-        "--extractor-args", "youtube:player_client=ios,android,mweb",
+        "--extractor-args", "youtube:player_client=android,web,mweb",
+        "--retries", "10",
+        "--fragment-retries", "10",
         "--no-playlist",
         "-x",
         "--audio-format", "wav",
@@ -403,9 +405,15 @@ def process_youtube_and_separate(job_id, url, engine, mode, output_format, quali
                         
         proc.wait()
         
-        if proc.returncode != 0 or not os.path.exists(target_wav):
+        if not os.path.exists(target_wav):
+            candidates = [f for f in os.listdir(UPLOADS_DIR) if f.startswith(job_id) and f.endswith(".wav")]
+            if candidates:
+                target_wav = os.path.join(UPLOADS_DIR, candidates[0])
+
+        if not os.path.exists(target_wav):
+            last_err = jobs[job_id]["logs"][-1] if jobs[job_id]["logs"] else f"código {proc.returncode}"
             jobs[job_id]["status"] = "failed"
-            jobs[job_id]["progress"] = f"Error descargando audio de YouTube (código {proc.returncode})"
+            jobs[job_id]["progress"] = f"Error descargando audio de YouTube: {last_err}"
             return
             
         jobs[job_id]["logs"].append("Descarga de audio en formato WAV completada sin pérdida. Iniciando separación neuronal...")
@@ -430,13 +438,20 @@ def parse_multipart_request(headers, rfile):
     files = {}
     if msg.is_multipart():
         for part in msg.get_payload():
-            cd = part.get('Content-Disposition', '')
-            name_m = re.search(r'name="([^"]+)"', cd)
-            fname_m = re.search(r'filename="([^"]+)"', cd)
-            if name_m:
-                name = name_m.group(1)
+            cd = str(part.get('Content-Disposition') or '')
+            name = part.get_param('name', header='content-disposition')
+            filename = part.get_filename()
+            if not name:
+                name_m = re.search(r'name="([^"]+)"', cd)
+                if name_m:
+                    name = name_m.group(1)
+            if not filename:
+                fname_m = re.search(r'filename="([^"]+)"', cd)
                 if fname_m:
-                    files[name] = {'filename': fname_m.group(1), 'data': part.get_payload(decode=True)}
+                    filename = fname_m.group(1)
+            if name:
+                if filename:
+                    files[name] = {'filename': filename, 'data': part.get_payload(decode=True)}
                 else:
                     payload = part.get_payload(decode=True)
                     if isinstance(payload, bytes):
