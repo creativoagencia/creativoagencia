@@ -20,7 +20,7 @@ echo "-> [2/4] Verificando paquetes de IA para GPU..."
 pip install -q "audio-separator[gpu]" yt-dlp demucs audioread librosa soundfile einops rotary_embedding_torch ml_collections beartype
 
 # Parche PyTorch 2.6+ (desactivar weights_only estricto)
-find /usr/local -name "mdxc_separator.py" -exec sed -i 's/torch.load(self.model_path, map_location/torch.load(self.model_path, weights_only=False, map_location/g' {} + 2>/dev/null || true
+find /usr/local -name "mdxc_separator.py" -exec sed -i 's/weights_only=True/weights_only=False/g' {} + 2>/dev/null || true
 find /usr/local -name "serialization.py" -exec sed -i 's/_weights_only = True/_weights_only = False/g' {} + 2>/dev/null || true
 
 # 3. Descargar cloudflared si no existe
