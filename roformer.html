@@ -488,6 +488,27 @@
     .btn-stem-dl:hover { background: var(--btn-bg); }
     .btn-stem-dl svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.2; }
 
+    .btn-dl-direct {
+      background: var(--tab-bg);
+      border: 1px solid var(--border-color);
+      color: var(--accent);
+      padding: 7px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-dl-direct:hover {
+      background: var(--accent);
+      color: #0b0c10;
+      border-color: var(--accent);
+    }
+
     .btn-delete-job {
       background: transparent;
       color: var(--danger);
@@ -795,9 +816,15 @@
             Enlace de YouTube o YouTube Music
           </label>
           <input type="text" id="input-yt-url" class="input-flat" placeholder="Pega aquí la URL: https://www.youtube.com/watch?v=... o https://music.youtube.com/..." autocomplete="off">
-          <span style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; display:block;">
-            Descarga directa en calidad original PCM (sin pérdida ni compresión a MP3) y conversión automática.
-          </span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:0.75rem; color:var(--text-muted);">
+              Descarga directa en calidad original PCM (sin pérdida ni compresión a MP3) y conversión automática.
+            </span>
+            <button type="button" class="btn-dl-direct" id="btn-dl-youtube-only" onclick="downloadYoutubeAudioOnly()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px; height:14px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Descargar solo Audio a tu PC (Máxima Calidad)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1323,6 +1350,46 @@
 
       container.style.display = 'block';
       container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function downloadYoutubeAudioOnly() {
+      const url = document.getElementById('input-yt-url').value.trim();
+      const format = document.getElementById('select-format').value || 'mp3';
+      const btn = document.getElementById('btn-dl-youtube-only');
+      
+      if (!url) {
+        alert('Por favor pega un enlace de YouTube primero.');
+        return;
+      }
+      
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px; height:14px; animation:spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> Descargando...`;
+      
+      try {
+        const res = await fetch('/api/download-youtube-only', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ url: url, format: format })
+        });
+        const data = await res.json();
+        if (data.ok && data.download_url) {
+          const a = document.createElement('a');
+          a.href = data.download_url;
+          a.download = data.filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          alert('¡Audio descargado con éxito a tu PC!\nArchivo: ' + data.filename);
+        } else {
+          alert('Error al descargar: ' + (data.error || 'No se pudo descargar'));
+        }
+      } catch (err) {
+        alert('Error de conexión: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
     }
 
     async function openFinderFolder() {

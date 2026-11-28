@@ -43,8 +43,16 @@ os.environ["PATH"] = f"{BIN_DIR}:/usr/local/bin:/usr/bin:{current_path}"
 
 jobs = {}
 
+import unicodedata
+
 def get_clean_song_title(filename):
-    base = os.path.basename(filename)
+    base = os.path.basename(str(filename or ''))
+    base = base.replace('\ufffd', '')
+    try:
+        normalized = unicodedata.normalize('NFKD', base)
+        base = "".join([c for c in normalized if not unicodedata.combining(c)])
+    except Exception:
+        pass
     for ext in ['.mp3.mpeg', '.mpeg', '.mp3', '.wav', '.flac', '.m4a', '.ogg', '.aac']:
         if base.lower().endswith(ext):
             base = base[:-len(ext)]
@@ -58,8 +66,9 @@ def get_clean_song_title(filename):
     cleaned = re.sub(r'\[Video\s*Oficial\]', '', cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r'\(Audio\)', '', cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r'\[Audio\]', '', cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r'[^\w\s\-\.]', '', cleaned)
     cleaned = cleaned.strip().strip('_').strip('-').strip()
-    return cleaned if cleaned else base
+    return cleaned if cleaned else "Cancion"
 
 def make_job_folder(filename):
     song_title = get_clean_song_title(filename)
@@ -590,28 +599,61 @@ class AudioSeparatorHandler(SimpleHTTPRequestHandler):
 
         # Direct file download with attachment header
         query = urllib.parse.parse_qs(parsed.query)
-        if query.get("download", ["0"])[0] == "1":
+        if query.get("download", ["0"])[0] == "1" or parsed.path.startswith('/separated/'):
             if parsed.path.startswith('/separated/'):
                 rel = urllib.parse.unquote(parsed.path[len('/separated/'):].lstrip('/'))
                 full_file = os.path.normpath(os.path.join(SEPARATED_DIR, rel))
+            elif parsed.path.startswith('/uploads/'):
+                rel = urllib.parse.unquote(parsed.path[len('/uploads/'):].lstrip('/'))
+                full_file = os.path.normpath(os.path.join(UPLOADS_DIR, rel))
             else:
                 rel_file = urllib.parse.unquote(parsed.path.lstrip("/"))
                 full_file = os.path.normpath(os.path.join(BASE_DIR, rel_file))
                 
+            # If path didn't match directly due to special characters, search directory
+            if not os.path.exists(full_file):
+                folder = os.path.dirname(full_file)
+                target_stem = os.path.basename(full_file).lower()
+                if os.path.exists(folder) and os.path.isdir(folder):
+                    files_in_dir = os.listdir(folder)
+                    for f in files_in_dir:
+                        f_low = f.lower()
+                        if ("instrumental" in target_stem and "instrumental" in f_low) or \
+                           ("vocal" in target_stem and "vocal" in f_low):
+                            full_file = os.path.join(folder, f)
+                            break
+                    if (not os.path.exists(full_file) or not os.path.isfile(full_file)) and files_in_dir:
+                        for f in files_in_dir:
+                            candidate = os.path.join(folder, f)
+                            if os.path.isfile(candidate) and f.lower().endswith(('.wav', '.mp3')):
+                                full_file = candidate
+                                break
+
             if os.path.exists(full_file) and os.path.isfile(full_file):
                 filename = os.path.basename(full_file)
                 ext = os.path.splitext(filename)[1].lower()
                 mime = "audio/wav" if ext == ".wav" else ("audio/mpeg" if ext == ".mp3" else "application/octet-stream")
                 filesize = os.path.getsize(full_file)
                 
+                # RFC 6266 safe ASCII filename for HTTP headers (avoids latin-1 crash)
+                ascii_filename = re.sub(r'[^\w\s\-\.]', '', filename).strip()
+                if not ascii_filename:
+                    ascii_filename = f"audio{ext}"
+                encoded_filename = urllib.parse.quote(filename, encoding='utf-8')
+                
                 self.send_response(200)
                 self.send_header("Content-Type", mime)
                 self.send_header("Content-Length", str(filesize))
-                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+                self.send_header("Content-Disposition", f'attachment; filename="{ascii_filename}"; filename*=UTF-8\'\'{encoded_filename}')
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 
-                with open(full_file, "rb") as f:
-                    shutil.copyfileobj(f, self.wfile)
+                try:
+                    with open(full_file, "rb") as f:
+                        shutil.copyfileobj(f, self.wfile, length=64*1024)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
                 return
             
         super().do_GET()
@@ -652,6 +694,68 @@ class AudioSeparatorHandler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b'{"error": "Carpeta no encontrada"}')
                 return
+
+        if parsed.path == "/api/download-youtube-only":
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length)
+            params = json.loads(body.decode())
+            url = params.get("url", "").strip()
+            fmt = params.get("format", "mp3").lower()
+            
+            if not url:
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b'{"error": "URL requerida"}')
+                return
+            
+            try:
+                yt_title = get_youtube_title(url) or "Audio_YouTube"
+                clean_title = get_clean_song_title(yt_title)
+                out_ext = "wav" if fmt == "wav" else "mp3"
+                final_filename = f"{clean_title}.{out_ext}"
+                out_path = os.path.join(UPLOADS_DIR, final_filename)
+                
+                ffmpeg_loc = os.path.dirname(FFMPEG_BIN) if (FFMPEG_BIN and os.path.exists(FFMPEG_BIN)) else (BIN_DIR if os.path.exists(BIN_DIR) else None)
+                cmd = [YT_DLP_BIN]
+                if ffmpeg_loc:
+                    cmd.extend(["--ffmpeg-location", ffmpeg_loc])
+                cmd.extend([
+                    "--extractor-args", "youtube:player_client=ios,android,web",
+                    "--no-playlist",
+                    "-x",
+                    "--audio-format", out_ext,
+                    "--audio-quality", "0",
+                    "-o", os.path.join(UPLOADS_DIR, f"{clean_title}.%(ext)s"),
+                    url
+                ])
+                res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
+                
+                if not os.path.exists(out_path):
+                    cand = [f for f in os.listdir(UPLOADS_DIR) if f.startswith(clean_title) and f.endswith(f".{out_ext}")]
+                    if cand:
+                        out_path = os.path.join(UPLOADS_DIR, cand[0])
+                        final_filename = cand[0]
+                
+                if os.path.exists(out_path):
+                    dl_url = f"/uploads/{urllib.parse.quote(final_filename)}?download=1"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({
+                        "ok": True,
+                        "title": clean_title,
+                        "filename": final_filename,
+                        "download_url": dl_url
+                    }).encode())
+                else:
+                    self.send_response(500)
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": f"No se pudo generar el archivo: {res.stderr[-250:]}"}).encode())
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode())
+            return
 
         if parsed.path == "/api/youtube-separate":
             content_length = int(self.headers.get('Content-Length', 0))
