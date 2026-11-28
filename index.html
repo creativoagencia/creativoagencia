@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demucs v4 Studio | Separador Multipistas</title>
+  <!-- Montserrat Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090c13;
+      --card-bg: #111622;
+      --player-bg: #151b29;
+      --accent: #84cc16; /* Verde Lima Flat */
+      --accent-hover: #65a30d;
+      --text: #ffffff;
+      --text-muted: #8e9bb0;
+      --text-dim: #64748b;
+      --btn-bg: #1c2436;
+      --btn-hover: #263147;
+      --input-bg: #090c13;
+      --input-focus: #0f1522;
+      --dropzone-bg: #0c1018;
+      --dropzone-hover: #131926;
+      --badge-bg: #141d2c;
+      --nav-bg: #111622;
+      --tab-bg: #090c13;
+      --tab-active: #1b2333;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --player-bg: #f8fafc;
+      --accent: #65a30d;
+      --accent-hover: #4d7c0f;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
+      --input-bg: #f8fafc;
+      --input-focus: #edf2f7;
+      --dropzone-bg: #f8fafc;
+      --dropzone-hover: #f1f5f9;
+      --badge-bg: #ecfccb;
+      --nav-bg: #ffffff;
+      --tab-bg: #f1f5f9;
+      --tab-active: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Top Navbar with Logo */
+    .navbar {
+      width: 100%;
+      background: var(--nav-bg);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: none !important;
+      margin-bottom: 30px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+    }
+    .nav-logo img {
+      height: 38px;
+      width: auto;
+      display: block;
+    }
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--btn-bg);
+      color: var(--text);
+      border: none !important;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .theme-toggle-btn:hover {
+      background: var(--btn-hover);
+    }
+    .theme-toggle-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      padding: 0 20px 60px 20px;
+    }
+
+    /* Switcher Top */
+    .studio-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .switch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: none !important;
+      transition: background 0.2s;
+    }
+    .switch-link.active {
+      background: var(--card-bg);
+      color: var(--accent);
+    }
+    .switch-link:not(.active) {
+      background: var(--tab-bg);
+      color: var(--text-muted);
+    }
+    .switch-link:not(.active):hover {
+      background: var(--card-bg);
+      color: var(--text);
+    }
+    .switch-link svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-bg);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      border: none !important;
+    }
+    .badge-tag svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Card Flat */
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 20px;
+      border: none !important;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--tab-bg);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: none !important;
+    }
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      border: none !important;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background: var(--tab-active);
+      color: var(--text);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Dropzone */
+    .dropzone {
+      background: var(--dropzone-bg);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      border: none !important;
+      transition: background 0.2s;
+    }
+    .dropzone:hover {
+      background: var(--dropzone-hover);
+    }
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px auto;
+      color: var(--accent);
+      display: block;
+    }
+    .dropzone h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .dropzone p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .file-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      background: var(--badge-bg);
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      border: none !important;
+    }
+    .file-badge svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+    }
+
+    /* URL Input */
+    .input-flat {
+      width: 100%;
+      background: var(--input-bg);
+      border: none !important;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 14px 16px;
+      border-radius: 8px;
+      outline: none;
+      transition: background 0.2s;
+    }
+    .input-flat:focus {
+      background: var(--input-focus);
+    }
+
+    /* Controls Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    label svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+    }
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      border: none !important;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    /* Silence Switch */
+    .switch-card {
+      background: var(--dropzone-bg);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      border: none !important;
+    }
+    .switch-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .switch-info svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent);
+    }
+    .switch-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .switch-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 30px;
+    }
+    [data-theme="dark"] .slider {
+      background-color: #242c3d;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 16px; width: 16px; left: 4px; bottom: 4px;
+      background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Action Button */
+    .btn-action {
+      width: 100%;
+      background: var(--accent);
+      color: #000000;
+      border: none !important;
+      padding: 15px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s;
+    }
+    .btn-action svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .btn-action:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Terminal */
+    .status-panel {
+      display: none;
+      margin-top: 20px;
+      background: var(--input-bg);
+      border-radius: 10px;
+      padding: 16px;
+      border-left: 4px solid var(--accent) !important;
+    }
+    .status-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .spin-icon {
+      width: 16px;
+      height: 16px;
+      animation: rotate 1s linear infinite;
+    }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .terminal-logs {
+      margin-top: 10px;
+      max-height: 130px;
+      overflow-y: auto;
+      background: #05070a;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    /* Results */
+    .results-card {
+      display: none;
+    }
+    .results-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--btn-bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none !important;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-tool:hover { background: var(--btn-hover); }
+    .btn-tool svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* Custom Player Box - Flat Reference UI */
+    .player-card {
+      background: var(--player-bg);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border: none !important;
+    }
+    .btn-play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000000;
+      border: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn-play-circle:hover {
+      background: var(--accent-hover);
+      transform: scale(1.05);
+    }
+    .btn-play-circle svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .player-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .player-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .player-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .player-tag svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+      stroke-width: 2.2;
+    }
+    .player-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Seekbar */
+    .progress-wrap {
+      position: relative;
+      height: 4px;
+      background: rgba(120, 120, 120, 0.2);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      width: 0%;
+      position: relative;
+    }
+    .progress-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      right: -6px;
+      top: -4px;
+      border: none !important;
+    }
+    .player-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-download-flat {
+      background: var(--btn-bg);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: none !important;
+      transition: background 0.2s;
+    }
+    .btn-download-flat:hover {
+      background: var(--btn-hover);
+    }
+    .btn-download-flat svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar with Logo and Theme Switcher -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <img id="app-logo" src="logo_blanco.svg" alt="Logo">
+    </div>
+    <div class="nav-controls">
+      <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span id="theme-label">Modo Claro</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Switcher -->
+    <div class="studio-switcher">
+      <a href="roformer.html" class="switch-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        BS-RoFormer Ultra (Voz & Pista)
+      </a>
+      <a href="/" class="switch-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 12h12M12 6v12"></path></svg>
+        Demucs v4 (Multipistas)
+      </a>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="badge-tag">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        MOTOR META IA - DEMUCS V4 HTDEMUCS
+      </div>
+      <h1>Separador Multipistas Demucs</h1>
+      <p>Extrae hasta 4 pistas independientes (voz, batería, bajo, instrumentos) de manera rápida y eficiente.</p>
+    </header>
+
+    <!-- Main Card -->
+    <div class="card">
+      <h2 class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        Fuente de Audio
+      </h2>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-upload-btn" onclick="switchTab('upload')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Subir Audio (PC)
+        </button>
+        <button class="tab-btn" id="tab-existing-btn" onclick="switchTab('existing')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"></path></svg>
+          Mis Canciones
+        </button>
+        <button class="tab-btn" id="tab-youtube-btn" onclick="switchTab('youtube')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          Enlace YouTube
+        </button>
+      </div>
+
+      <!-- Tab Content: Upload -->
+      <div id="content-upload" class="tab-content active">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.flac,.m4a" style="display:none;" onchange="handleFileSelect(event)">
+          <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16.5V3m0 0L7.5 7.5M12 3l4.5 4.5M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75v-2.25"></path></svg>
+          <h3>Arrastra tu audio aquí o haz clic para buscar</h3>
+          <p>Soporta MP3, WAV, FLAC, M4A</p>
+          <div id="selected-file-badge" class="file-badge" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"></path></svg>
+            <span id="selected-filename">archivo.mp3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Existing -->
+      <div id="content-existing" class="tab-content">
+        <div class="field-group">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"></path></svg>
+            Canción de Pistas_Musicales
+          </label>
+          <select id="select-existing">
+            <option value="">Cargando canciones...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tab Content: YouTube -->
+      <div id="content-youtube" class="tab-content">
+        <div class="field-group">
+          <label>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            Enlace de YouTube o YouTube Music
+          </label>
+          <input type="text" id="input-yt-url" class="input-flat" placeholder="Pega aquí la URL: https://www.youtube.com/watch?v=... o https://music.youtube.com/..." autocomplete="off">
+          <span style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; display:block;">
+            Descarga directa en calidad original PCM (sin pérdida ni compresión a MP3) y conversión automática.
+          </span>
+        </div>
+      </div>
+
+      <!-- Settings Grid -->
+      <div class="form-grid">
+        <div class="field-group">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Modo de Separación
+          </label>
+          <select id="select-mode">
+            <option value="4stems">4 Pistas: Voz, Batería, Bajo, Instrumental</option>
+            <option value="vocals">2 Pistas: Pista Instrumental vs Voz (Karaoke)</option>
+            <option value="drums">Aislar Batería vs Resto</option>
+            <option value="bass">Aislar Bajo vs Resto</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Calidad de Inferencia
+          </label>
+          <select id="select-quality">
+            <option value="max" selected>Alta Calidad (Recomendada)</option>
+            <option value="ultra">Ultra Calidad (Doble pasada)</option>
+            <option value="fast">Rápida (Menor uso de CPU)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            Formato de Salida
+          </label>
+          <select id="select-format">
+            <option value="mp3" selected>MP3 (320 kbps - Ligero)</option>
+            <option value="wav">WAV (Float32 - Máxima fidelidad)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Silence Trimming Switch -->
+      <div class="switch-card">
+        <div class="switch-info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+          <div>
+            <div class="switch-title">Auto-Recorte de Silencios Inteligente</div>
+            <div class="switch-desc">Elimina el silencio innecesario al inicio y al final de cada pista generada (-45dB).</div>
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="check-trim-silence" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Action Button -->
+      <button class="btn-action" id="btn-process" onclick="startSeparation()">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Iniciar Separación Demucs
+      </button>
+
+      <!-- Processing Terminal -->
+      <div class="status-panel" id="status-panel">
+        <div class="status-header">
+          <svg id="status-spinner" class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+          <span id="status-label">Procesando audio...</span>
+        </div>
+        <div class="terminal-logs" id="terminal-logs">Iniciando motor neuronal Demucs...</div>
+      </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card results-card" id="results-card">
+      <div class="results-header-bar">
+        <h2 class="card-title" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          Pistas Separadas
+        </h2>
+        <div class="results-actions">
+          <button class="btn-tool" onclick="openFinderFolder()">
+            <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+            Abrir en Finder
+          </button>
+        </div>
+      </div>
+
+      <div id="stems-list">
+        <!-- Players inserted dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'upload';
+    let selectedFile = null;
+    let pollInterval = null;
+    let currentJobId = null;
+    let audioElements = {};
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+
+    // SVG Icons
+    const svgMic = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>`;
+    const svgDrums = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M3 12h18"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const svgBass = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="18" r="3"></circle><path d="M9 18V5l12-2v15"></path></svg>`;
+    const svgInst = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(currentTheme);
+      loadExistingAudios();
+
+      const dz = document.getElementById('dropzone');
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.style.background = currentTheme === 'dark' ? '#151f30' : '#e2e8f0';
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.style.background = currentTheme === 'dark' ? '#0c1018' : '#f8fafc';
+      });
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.style.background = currentTheme === 'dark' ? '#0c1018' : '#f8fafc';
+        if (e.dataTransfer.files.length) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+    });
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      
+      const logo = document.getElementById('app-logo');
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      const label = document.getElementById('theme-label');
+
+      if (theme === 'dark') {
+        logo.src = 'logo_blanco.svg';
+        sun.style.display = 'block';
+        moon.style.display = 'none';
+        label.textContent = 'Modo Claro';
+      } else {
+        logo.src = 'logo_negro.svg';
+        sun.style.display = 'none';
+        moon.style.display = 'block';
+        label.textContent = 'Modo Oscuro';
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      if (tab === 'upload') {
+        document.getElementById('tab-upload-btn').classList.add('active');
+        document.getElementById('content-upload').classList.add('active');
+      } else if (tab === 'existing') {
+        document.getElementById('tab-existing-btn').classList.add('active');
+        document.getElementById('content-existing').classList.add('active');
+      } else if (tab === 'youtube') {
+        document.getElementById('tab-youtube-btn').classList.add('active');
+        document.getElementById('content-youtube').classList.add('active');
+      }
+    }
+
+    function handleFileSelect(e) {
+      if (e.target.files.length) {
+        handleFile(e.target.files[0]);
+      }
+    }
+
+    function handleFile(file) {
+      selectedFile = file;
+      document.getElementById('selected-filename').textContent = file.name;
+      document.getElementById('selected-file-badge').style.display = 'inline-flex';
+    }
+
+    async function loadExistingAudios() {
+      const select = document.getElementById('select-existing');
+      try {
+        const res = await fetch('/api/existing-audios');
+        const data = await res.json();
+        select.innerHTML = '';
+        if (!data.length) {
+          select.innerHTML = '<option value="">No se encontraron canciones en Pistas_Musicales</option>';
+          return;
+        }
+        data.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.filename;
+          opt.textContent = `${item.title || item.filename} (${item.size})`;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        select.innerHTML = '<option value="">Error cargando canciones</option>';
+      }
+    }
+
+    async function startSeparation() {
+      const btn = document.getElementById('btn-process');
+      const panel = document.getElementById('status-panel');
+      const label = document.getElementById('status-label');
+      const logs = document.getElementById('terminal-logs');
+      const spinner = document.getElementById('status-spinner');
+      const mode = document.getElementById('select-mode').value;
+      const quality = document.getElementById('select-quality').value;
+      const format = document.getElementById('select-format').value;
+      const trimSilence = document.getElementById('check-trim-silence').checked;
+
+      btn.disabled = true;
+      panel.style.display = 'block';
+      spinner.style.display = 'inline-block';
+      label.textContent = "Iniciando proceso Demucs...";
+      logs.textContent = "Conectando con Demucs v4...\n";
+
+      try {
+        let res;
+        if (activeTab === 'upload') {
+          if (!selectedFile) {
+            alert("Por favor selecciona un archivo de audio primero.");
+            btn.disabled = false;
+            panel.style.display = 'none';
+            return;
+          }
+          const fd = new FormData();
+          fd.append('audio_file', selectedFile);
+          fd.append('engine', 'demucs');
+          fd.append('mode', mode);
+          fd.append('quality', quality);
+          fd.append('format', format);
+          fd.append('trim_silence', trimSilence ? 'true' : 'false');
+          res = await fetch('/api/upload-and-separate', { method: 'POST', body: fd });
+        } else if (activeTab === 'existing') {
+          const filename = document.getElementById('select-existing').value;
+          if (!filename) {
+            alert("Selecciona una canción.");
+            btn.disabled = false;
+            panel.style.display = 'none';
+            return;
+          }
+          res = await fetch('/api/separate-existing', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              filename: filename,
+              engine: 'demucs',
+              mode: mode,
+              quality: quality,
+              format: format,
+              trim_silence: trimSilence
+            })
+          });
+        } else if (activeTab === 'youtube') {
+          const ytUrl = document.getElementById('input-yt-url').value.trim();
+          if (!ytUrl || (!ytUrl.includes('youtube.com') && !ytUrl.includes('youtu.be'))) {
+            alert("Por favor ingresa un enlace válido de YouTube o YouTube Music.");
+            btn.disabled = false;
+            panel.style.display = 'none';
+            return;
+          }
+          label.textContent = "Descargando audio original de YouTube...";
+          logs.textContent = `Descargando audio en máxima fidelidad con yt-dlp:\n${ytUrl}\n`;
+          res = await fetch('/api/youtube-separate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              url: ytUrl,
+              engine: 'demucs',
+              mode: mode,
+              quality: quality,
+              format: format,
+              trim_silence: trimSilence
+            })
+          });
+        }
+
+        const data = await res.json();
+        if (data.job_id) {
+          currentJobId = data.job_id;
+          pollJob(data.job_id);
+        } else {
+          label.textContent = "Error al iniciar";
+          logs.textContent += "\nError: " + JSON.stringify(data);
+          btn.disabled = false;
+        }
+      } catch (e) {
+        label.textContent = "Error de conexión";
+        logs.textContent += "\n" + e.message;
+        btn.disabled = false;
+      }
+    }
+
+    function pollJob(jobId) {
+      const label = document.getElementById('status-label');
+      const logs = document.getElementById('terminal-logs');
+      const btn = document.getElementById('btn-process');
+      const spinner = document.getElementById('status-spinner');
+
+      if (pollInterval) clearInterval(pollInterval);
+
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/job-status?job_id=${jobId}`);
+          const job = await res.json();
+
+          if (job.status === 'processing' || job.status === 'pending') {
+            label.textContent = job.progress || "Procesando...";
+            if (job.logs && job.logs.length) {
+              logs.textContent = job.logs.slice(-15).join('\n');
+              logs.scrollTop = logs.scrollHeight;
+            }
+          } else if (job.status === 'completed') {
+            clearInterval(pollInterval);
+            label.textContent = "Separación completada con éxito";
+            spinner.style.display = 'none';
+            btn.disabled = false;
+            showResults(job.stems);
+          } else if (job.status === 'failed') {
+            clearInterval(pollInterval);
+            label.textContent = "Error: " + job.progress;
+            spinner.style.display = 'none';
+            btn.disabled = false;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }, 1500);
+    }
+
+    function formatTime(secs) {
+      if (isNaN(secs)) return '0:00';
+      const m = Math.floor(secs / 60);
+      const s = Math.floor(secs % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function getStemMeta(key) {
+      const k = key.toLowerCase();
+      if (k.includes('vocal')) return { tag: 'VOCAL', icon: svgMic, defaultTitle: 'Voz A Capela' };
+      if (k.includes('drum')) return { tag: 'BATERÍA', icon: svgDrums, defaultTitle: 'Batería' };
+      if (k.includes('bass')) return { tag: 'BAJO', icon: svgBass, defaultTitle: 'Bajo' };
+      return { tag: 'INSTRUMENTAL', icon: svgInst, defaultTitle: 'Pista Instrumental' };
+    }
+
+    function showResults(stems) {
+      const container = document.getElementById('results-card');
+      const list = document.getElementById('stems-list');
+      list.innerHTML = '';
+      audioElements = {};
+
+      Object.entries(stems).forEach(([key, item], idx) => {
+        const meta = getStemMeta(key);
+        const url = typeof item === 'string' ? item : item.url;
+        const displayTitle = (typeof item === 'object' && item.title) ? item.title : meta.defaultTitle;
+        const tagLabel = (typeof item === 'object' && item.tag) ? item.tag : meta.tag;
+        const downloadFilename = (typeof item === 'object' && item.filename) ? item.filename : `${displayTitle}.mp3`;
+        const downloadUrl = `${url}?download=1`;
+
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.innerHTML = `
+          <button class="btn-play-circle" id="play-btn-${idx}" onclick="togglePlay(${idx})">
+            <svg id="play-icon-${idx}" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          </button>
+          
+          <div class="player-details">
+            <div class="player-meta">
+              <span class="player-tag">${meta.icon} ${tagLabel}</span>
+              <span class="player-title">${displayTitle}</span>
+            </div>
+            
+            <div class="progress-wrap" id="prog-wrap-${idx}" onclick="seekAudio(${idx}, event)">
+              <div class="progress-bar" id="prog-bar-${idx}">
+                <div class="progress-thumb"></div>
+              </div>
+            </div>
+            
+            <div class="player-times">
+              <span id="time-cur-${idx}">0:00</span>
+              <span id="time-dur-${idx}">--:--</span>
+            </div>
+          </div>
+
+          <div class="player-actions">
+            <a class="btn-download-flat" href="${downloadUrl}" download="${downloadFilename}">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Descargar
+            </a>
+          </div>
+
+          <audio id="audio-${idx}" src="${url}" preload="metadata" style="display:none;"></audio>
+        `;
+        list.appendChild(card);
+
+        const audio = card.querySelector(`#audio-${idx}`);
+        const timeCur = card.querySelector(`#time-cur-${idx}`);
+        const timeDur = card.querySelector(`#time-dur-${idx}`);
+        const progBar = card.querySelector(`#prog-bar-${idx}`);
+        const playIcon = card.querySelector(`#play-icon-${idx}`);
+
+        audio.addEventListener('loadedmetadata', () => {
+          timeDur.textContent = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+          timeCur.textContent = formatTime(audio.currentTime);
+          if (audio.duration) {
+            const pct = (audio.currentTime / audio.duration) * 100;
+            progBar.style.width = `${pct}%`;
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          playIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+          progBar.style.width = '0%';
+        });
+
+        audioElements[idx] = audio;
+      });
+
+      container.style.display = 'block';
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function togglePlay(idx) {
+      const audio = audioElements[idx];
+      const icon = document.getElementById(`play-icon-${idx}`);
+      if (!audio) return;
+
+      if (audio.paused) {
+        Object.values(audioElements).forEach(a => {
+          if (a !== audio && !a.paused) {
+            a.pause();
+          }
+        });
+        document.querySelectorAll('.btn-play-circle svg').forEach(svg => {
+          svg.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        });
+
+        audio.play();
+        icon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+      } else {
+        audio.pause();
+        icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      }
+    }
+
+    function seekAudio(idx, event) {
+      const audio = audioElements[idx];
+      const wrap = document.getElementById(`prog-wrap-${idx}`);
+      if (!audio || !audio.duration) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      audio.currentTime = pct * audio.duration;
+    }
+
+    async function openFinderFolder() {
+      try {
+        await fetch(`/api/open-folder?job_id=${currentJobId || ''}`);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>
